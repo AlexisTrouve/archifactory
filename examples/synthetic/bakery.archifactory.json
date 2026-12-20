@@ -1,0 +1,133 @@
+{
+ "format": "archifactory/0",
+ "extracted": {
+  "source": {
+   "repository": "bakery",
+   "commit": "0123abc",
+   "generatedAt": "2026-12-20T21:00:00Z",
+   "extractor": "hand-written synthetic example"
+  },
+  "units": [
+   {"id": "module:ClockModule", "kind": "module", "name": "ClockModule", "parent": null, "stereotype": "module", "doc": "Rings the bakery clock once per step.", "metrics": {"loc": 40, "files": 2}, "origin": {"file": "src/modules/Clock/ClockModule.h", "line": 7}},
+   {"id": "class:bakery::ClockModule", "kind": "class", "name": "ClockModule", "parent": "module:ClockModule", "stereotype": "module", "attachment": "declared", "origin": {"file": "src/modules/Clock/ClockModule.h", "line": 7, "endLine": 20}},
+   {"id": "member:bakery::ClockModule::process", "kind": "member", "name": "process", "parent": "class:bakery::ClockModule", "memberKind": "method", "signature": "()", "origin": {"file": "src/modules/Clock/ClockModule.cpp", "line": 12, "endLine": 25}},
+
+   {"id": "module:MillModule", "kind": "module", "name": "MillModule", "parent": null, "stereotype": "module", "doc": "Grinds grain and exposes the flour stock.", "metrics": {"loc": 120, "files": 2}, "origin": {"file": "src/modules/Mill/MillModule.h", "line": 12}},
+   {"id": "class:bakery::MillModule", "kind": "class", "name": "MillModule", "parent": "module:MillModule", "stereotype": "module", "attachment": "declared", "origin": {"file": "src/modules/Mill/MillModule.h", "line": 12, "endLine": 40}},
+   {"id": "member:bakery::MillModule::process", "kind": "member", "name": "process", "parent": "class:bakery::MillModule", "memberKind": "method", "signature": "()", "origin": {"file": "src/modules/Mill/MillModule.cpp", "line": 20, "endLine": 45}},
+   {"id": "member:bakery::MillModule::m_stock", "kind": "member", "name": "m_stock", "parent": "class:bakery::MillModule", "memberKind": "field", "signature": "FlourStock", "origin": {"file": "src/modules/Mill/MillModule.h", "line": 30}},
+   {"id": "class:bakery::FlourStock", "kind": "class", "name": "FlourStock", "parent": "module:MillModule", "stereotype": "struct", "attachment": "deduced", "origin": {"file": "src/FlourStock.h", "line": 8, "endLine": 14}},
+   {"id": "member:bakery::FlourStock::kilos", "kind": "member", "name": "kilos", "parent": "class:bakery::FlourStock", "memberKind": "field", "signature": "int", "origin": {"file": "src/FlourStock.h", "line": 10}},
+
+   {"id": "module:OvenModule", "kind": "module", "name": "OvenModule", "parent": null, "stereotype": "module", "doc": "Bakes loaves from flour and hands them to the shop.", "metrics": {"loc": 260, "files": 4}, "origin": {"file": "src/modules/Oven/OvenModule.h", "line": 10}},
+   {"id": "class:bakery::OvenModule", "kind": "class", "name": "OvenModule", "parent": "module:OvenModule", "stereotype": "module", "attachment": "declared", "origin": {"file": "src/modules/Oven/OvenModule.h", "line": 10, "endLine": 48}},
+   {"id": "member:bakery::OvenModule::process", "kind": "member", "name": "process", "parent": "class:bakery::OvenModule", "memberKind": "method", "signature": "()", "origin": {"file": "src/modules/Oven/OvenModule.cpp", "line": 30, "endLine": 70}},
+   {"id": "member:bakery::OvenModule::bake", "kind": "member", "name": "bake", "parent": "class:bakery::OvenModule", "memberKind": "method", "signature": "(int batch)", "overloads": 2, "origin": {"file": "src/modules/Oven/OvenModule.cpp", "line": 75, "endLine": 95}},
+   {"id": "member:bakery::OvenModule::m_oven", "kind": "member", "name": "m_oven", "parent": "class:bakery::OvenModule", "memberKind": "field", "signature": "Oven", "origin": {"file": "src/modules/Oven/OvenModule.h", "line": 40}},
+   {"id": "class:bakery::Oven", "kind": "class", "name": "Oven", "parent": "module:OvenModule", "stereotype": "class", "attachment": "deduced", "origin": {"file": "src/Oven.h", "line": 15, "endLine": 40}},
+   {"id": "member:bakery::Oven::heat", "kind": "member", "name": "heat", "parent": "class:bakery::Oven", "memberKind": "method", "signature": "(int degrees)", "origin": {"file": "src/Oven.cpp", "line": 10, "endLine": 30}},
+   {"id": "class:bakery::Heater", "kind": "class", "name": "Heater", "parent": "module:OvenModule", "stereotype": "interface", "attachment": "declared", "origin": {"file": "src/Heater.h", "line": 5, "endLine": 12}},
+   {"id": "function:bakery::recipe::loafCount", "kind": "function", "name": "recipe::loafCount", "parent": "module:OvenModule", "signature": "(int kilos)", "attachment": "deduced", "origin": {"file": "src/Recipe.h", "line": 22, "endLine": 26}},
+
+   {"id": "module:ShopModule", "kind": "module", "name": "ShopModule", "parent": null, "stereotype": "module", "doc": "Shelves loaves and sells them.", "metrics": {"loc": 150, "files": 3}, "origin": {"file": "src/modules/Shop/ShopModule.h", "line": 9}},
+   {"id": "class:bakery::ShopModule", "kind": "class", "name": "ShopModule", "parent": "module:ShopModule", "stereotype": "module", "attachment": "declared", "origin": {"file": "src/modules/Shop/ShopModule.h", "line": 9, "endLine": 36}},
+   {"id": "member:bakery::ShopModule::process", "kind": "member", "name": "process", "parent": "class:bakery::ShopModule", "memberKind": "method", "signature": "()", "origin": {"file": "src/modules/Shop/ShopModule.cpp", "line": 15, "endLine": 50}},
+   {"id": "member:bakery::ShopModule::onLoaves", "kind": "member", "name": "onLoaves", "parent": "class:bakery::ShopModule", "memberKind": "method", "signature": "(const Loaves&)", "origin": {"file": "src/modules/Shop/ShopModule.cpp", "line": 55, "endLine": 70}},
+   {"id": "member:bakery::ShopModule::sell", "kind": "member", "name": "sell", "parent": "class:bakery::ShopModule", "memberKind": "method", "signature": "(int count)", "origin": {"file": "src/modules/Shop/ShopModule.cpp", "line": 72, "endLine": 80}},
+   {"id": "member:bakery::ShopModule::m_shelf", "kind": "member", "name": "m_shelf", "parent": "class:bakery::ShopModule", "memberKind": "field", "signature": "Shelf*", "origin": {"file": "src/modules/Shop/ShopModule.h", "line": 30}},
+   {"id": "class:bakery::Shelf", "kind": "class", "name": "Shelf", "parent": "module:ShopModule", "stereotype": "struct", "attachment": "deduced", "origin": {"file": "src/Shelf.h", "line": 6, "endLine": 20}},
+   {"id": "member:bakery::Shelf::put", "kind": "member", "name": "put", "parent": "class:bakery::Shelf", "memberKind": "method", "signature": "(int loaves)", "origin": {"file": "src/Shelf.h", "line": 12, "endLine": 15}}
+  ],
+  "carriers": [
+   {"id": "call:bakery::Shelf::put", "kind": "call", "name": "bakery::Shelf::put", "origin": {"file": "src/Shelf.h", "line": 12}},
+   {"id": "packet:oven.loaves", "kind": "packet", "name": "oven.loaves", "constant": "bakery::oven_topics::kLoavesPacket", "origin": {"file": "src/OvenTopics.h", "line": 11}},
+   {"id": "topic:clock:tick", "kind": "topic", "name": "clock:tick", "constant": "bakery::clock_topics::kTick", "origin": {"file": "src/ClockTopics.h", "line": 5}},
+   {"id": "topic:shop:sold", "kind": "topic", "name": "shop:sold", "constant": "bakery::shop_topics::kSold", "origin": {"file": "src/ShopTopics.h", "line": 6}},
+   {"id": "view:mill.flour", "kind": "view", "name": "mill.flour", "constant": "bakery::mill_topics::kFlourView", "origin": {"file": "src/MillTopics.h", "line": 9}}
+  ],
+  "ports": [
+   {"id": "port:ClockModule/out/topic:clock:tick", "unit": "module:ClockModule", "kind": "topic", "direction": "out", "carrier": "topic:clock:tick", "sites": [{"unit": "member:bakery::ClockModule::process", "origin": {"file": "src/modules/Clock/ClockModule.cpp", "line": 20}}]},
+   {"id": "port:MillModule/in/topic:clock:tick", "unit": "module:MillModule", "kind": "topic", "direction": "in", "carrier": "topic:clock:tick", "sites": [{"unit": "member:bakery::MillModule::process", "origin": {"file": "src/modules/Mill/MillModule.cpp", "line": 22}}]},
+   {"id": "port:MillModule/out/view:mill.flour", "unit": "module:MillModule", "kind": "view", "direction": "out", "carrier": "view:mill.flour", "sites": [{"unit": "member:bakery::MillModule::process", "origin": {"file": "src/modules/Mill/MillModule.cpp", "line": 40}}]},
+   {"id": "port:OvenModule/in/topic:clock:tick", "unit": "module:OvenModule", "kind": "topic", "direction": "in", "carrier": "topic:clock:tick", "sites": [{"unit": "member:bakery::OvenModule::process", "origin": {"file": "src/modules/Oven/OvenModule.cpp", "line": 32}}]},
+   {"id": "port:OvenModule/in/view:mill.flour", "unit": "module:OvenModule", "kind": "view", "direction": "in", "carrier": "view:mill.flour", "sites": [{"unit": "member:bakery::OvenModule::bake", "origin": {"file": "src/modules/Oven/OvenModule.cpp", "line": 78}}]},
+   {"id": "port:OvenModule/out/call:bakery::Shelf::put", "unit": "module:OvenModule", "kind": "call", "direction": "out", "carrier": "call:bakery::Shelf::put", "sites": [{"unit": "member:bakery::OvenModule::bake", "origin": {"file": "src/modules/Oven/OvenModule.cpp", "line": 92}}]},
+   {"id": "port:OvenModule/out/packet:oven.loaves", "unit": "module:OvenModule", "kind": "packet", "direction": "out", "carrier": "packet:oven.loaves", "sites": [{"unit": "member:bakery::OvenModule::bake", "origin": {"file": "src/modules/Oven/OvenModule.cpp", "line": 90}}]},
+   {"id": "port:ShopModule/in/call:bakery::Shelf::put", "unit": "module:ShopModule", "kind": "call", "direction": "in", "carrier": "call:bakery::Shelf::put", "sites": [{"unit": "member:bakery::Shelf::put", "origin": {"file": "src/Shelf.h", "line": 12}}]},
+   {"id": "port:ShopModule/in/packet:oven.loaves", "unit": "module:ShopModule", "kind": "packet", "direction": "in", "carrier": "packet:oven.loaves", "sites": [{"unit": "member:bakery::ShopModule::onLoaves", "origin": {"file": "src/modules/Shop/ShopModule.cpp", "line": 56}}]},
+   {"id": "port:ShopModule/out/topic:shop:sold", "unit": "module:ShopModule", "kind": "topic", "direction": "out", "carrier": "topic:shop:sold", "sites": [{"unit": "member:bakery::ShopModule::sell", "origin": {"file": "src/modules/Shop/ShopModule.cpp", "line": 78}}], "outsidePeers": ["LedgerModule"]}
+  ],
+  "flows": [
+   {"id": "flow:call:bakery::Shelf::put/OvenModule->ShopModule", "kind": "call", "carrier": "call:bakery::Shelf::put", "from": "port:OvenModule/out/call:bakery::Shelf::put", "to": "port:ShopModule/in/call:bakery::Shelf::put", "evidence": [{"file": "src/modules/Oven/OvenModule.cpp", "line": 92}]},
+   {"id": "flow:packet:oven.loaves/OvenModule->ShopModule", "kind": "packet", "carrier": "packet:oven.loaves", "from": "port:OvenModule/out/packet:oven.loaves", "to": "port:ShopModule/in/packet:oven.loaves", "evidence": [{"file": "src/modules/Oven/OvenModule.cpp", "line": 90}, {"file": "src/modules/Shop/ShopModule.cpp", "line": 56}]},
+   {"id": "flow:topic:clock:tick/ClockModule->MillModule", "kind": "topic", "carrier": "topic:clock:tick", "from": "port:ClockModule/out/topic:clock:tick", "to": "port:MillModule/in/topic:clock:tick", "evidence": [{"file": "src/modules/Clock/ClockModule.cpp", "line": 20}, {"file": "src/modules/Mill/MillModule.cpp", "line": 22}]},
+   {"id": "flow:topic:clock:tick/ClockModule->OvenModule", "kind": "topic", "carrier": "topic:clock:tick", "from": "port:ClockModule/out/topic:clock:tick", "to": "port:OvenModule/in/topic:clock:tick", "evidence": [{"file": "src/modules/Clock/ClockModule.cpp", "line": 20}, {"file": "src/modules/Oven/OvenModule.cpp", "line": 32}]},
+   {"id": "flow:view:mill.flour/MillModule->OvenModule", "kind": "view", "carrier": "view:mill.flour", "from": "port:MillModule/out/view:mill.flour", "to": "port:OvenModule/in/view:mill.flour", "evidence": [{"file": "src/modules/Mill/MillModule.cpp", "line": 40}, {"file": "src/modules/Oven/OvenModule.cpp", "line": 78}]}
+  ],
+  "relations": [
+   {"id": "rel:agg/class:bakery::ShopModule->class:bakery::Shelf/m_shelf", "kind": "agg", "from": "class:bakery::ShopModule", "to": "class:bakery::Shelf", "label": "m_shelf", "origin": {"file": "src/modules/Shop/ShopModule.h", "line": 30}},
+   {"id": "rel:assoc/class:bakery::Oven->class:bakery::FlourStock/m_flour", "kind": "assoc", "from": "class:bakery::Oven", "to": "class:bakery::FlourStock", "label": "m_flour", "origin": {"file": "src/Oven.h", "line": 33}},
+   {"id": "rel:call/member:bakery::OvenModule::bake->member:bakery::Shelf::put/put()", "kind": "call", "from": "member:bakery::OvenModule::bake", "to": "member:bakery::Shelf::put", "label": "put()", "origin": {"file": "src/modules/Oven/OvenModule.cpp", "line": 92}},
+   {"id": "rel:inh/class:bakery::Oven->class:bakery::Heater/", "kind": "inh", "from": "class:bakery::Oven", "to": "class:bakery::Heater", "origin": {"file": "src/Oven.h", "line": 15}},
+   {"id": "rel:own/class:bakery::MillModule->class:bakery::FlourStock/m_stock", "kind": "own", "from": "class:bakery::MillModule", "to": "class:bakery::FlourStock", "label": "m_stock", "origin": {"file": "src/modules/Mill/MillModule.h", "line": 30}},
+   {"id": "rel:own/class:bakery::OvenModule->class:bakery::Oven/m_oven", "kind": "own", "from": "class:bakery::OvenModule", "to": "class:bakery::Oven", "label": "m_oven", "origin": {"file": "src/modules/Oven/OvenModule.h", "line": 40}},
+   {"id": "rel:uses/class:bakery::OvenModule->function:bakery::recipe::loafCount/loafCount", "kind": "uses", "from": "class:bakery::OvenModule", "to": "function:bakery::recipe::loafCount", "label": "loafCount", "origin": {"file": "src/modules/Oven/OvenModule.cpp", "line": 80}}
+  ]
+ },
+ "designed": {
+  "districts": [
+   {"id": "district:production", "name": "Production", "summary": "Grain becomes bread.", "status": "validated", "author": "human", "members": ["module:MillModule", "module:OvenModule"]},
+   {"id": "district:vente", "name": "Vente", "summary": "Bread becomes money.", "status": "proposed", "author": "agent", "members": ["module:ShopModule"]}
+  ],
+  "layout": {
+   "placements": [
+    {"unit": "module:ClockModule", "x": 0, "y": 0, "w": 6, "h": 3},
+    {"unit": "module:MillModule", "x": 0, "y": 6, "w": 8, "h": 5},
+    {"unit": "module:OvenModule", "x": 12, "y": 6, "w": 10, "h": 8},
+    {"unit": "module:ShopModule", "x": 26, "y": 6, "w": 8, "h": 6},
+    {"unit": "class:bakery::OvenModule", "x": 1, "y": 1, "w": 6},
+    {"unit": "class:bakery::Oven", "x": 1, "y": 5, "w": 5}
+   ],
+   "portSides": [
+    {"port": "port:ClockModule/out/topic:clock:tick", "side": "S", "rank": 0},
+    {"port": "port:ShopModule/out/topic:shop:sold", "side": "E", "rank": 0}
+   ],
+   "pins": ["member:bakery::OvenModule::bake"]
+  },
+  "decisions": [
+   {"id": "decision:pain-par-paquet", "title": "Loaves travel as a packet, not as a direct call", "text": "OvenModule calls Shelf::put directly across blocks; the packet oven.loaves already carries the same loaves. Remove the direct call.", "status": "proposed", "author": "agent", "date": "2026-12-20", "about": ["flow:call:bakery::Shelf::put/OvenModule->ShopModule", "packet:oven.loaves"]}
+  ]
+ },
+ "chains": [
+  {
+   "id": "chain:cuire-le-pain",
+   "name": "Bake the bread",
+   "summary": "From the clock tick to loaves on the shelf.",
+   "status": "validated",
+   "provenance": {"proposedBy": "script", "chosenBy": "agent", "validatedBy": "human"},
+   "steps": [
+    {"id": "tick", "title": "The clock rings", "anchors": [
+     {"element": "flow:topic:clock:tick/ClockModule->OvenModule", "code": {"file": "src/modules/Clock/ClockModule.cpp", "line": 20, "symbol": "kTick"}, "status": "ok", "checkedAt": "0123abc"}]},
+    {"id": "farine", "title": "Read the flour", "text": "The oven reads the mill's view in place: a reservoir, not a convoy.", "anchors": [
+     {"element": "flow:view:mill.flour/MillModule->OvenModule", "code": {"file": "src/modules/Oven/OvenModule.cpp", "line": 78, "symbol": "kFlourView"}, "status": "ok", "checkedAt": "0123abc"}]},
+    {"id": "cuisson", "title": "Bake", "anchors": [
+     {"element": "member:bakery::OvenModule::bake", "code": {"file": "src/modules/Oven/OvenModule.cpp", "line": 75, "symbol": "bake"}, "status": "ok", "checkedAt": "0123abc"},
+     {"element": "member:bakery::Oven::heat", "code": {"file": "src/Oven.cpp", "line": 10, "symbol": "heat"}, "status": "ok", "checkedAt": "0123abc"}]},
+    {"id": "livrer", "title": "Hand loaves to the shop", "anchors": [
+     {"element": "flow:packet:oven.loaves/OvenModule->ShopModule", "code": {"file": "src/modules/Oven/OvenModule.cpp", "line": 90, "symbol": "kLoavesPacket"}, "status": "ok", "checkedAt": "0123abc"}]}
+   ]
+  },
+  {
+   "id": "chain:vendre",
+   "name": "Sell",
+   "status": "proposed",
+   "provenance": {"proposedBy": "script"},
+   "steps": [
+    {"id": "vendre", "title": "Sell loaves", "anchors": [
+     {"element": "member:bakery::ShopModule::sell", "code": {"file": "src/modules/Shop/ShopModule.cpp", "line": 72, "symbol": "sell"}, "status": "ok", "checkedAt": "0123abc"}]},
+    {"id": "encaisser", "title": "Ring the till", "text": "The till class was removed: the anchor shows broken until someone re-anchors it.", "anchors": [
+     {"element": "member:bakery::Till::ring", "code": {"file": "src/Till.cpp", "line": 8, "symbol": "ring"}, "status": "broken", "reason": "element-gone", "checkedAt": "0123abc"}]}
+   ]
+  }
+ ]
+}

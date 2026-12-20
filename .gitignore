@@ -1,0 +1,15 @@
+# Private examples (proprietary code bases): never published.
+examples/private/
+
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# The public demo's SFML checkout and its built page (examples/demo/fetch_and_build.py): third-party code, refetched.
+examples/demo/work/
+
+# Cross-process write lock of an edit journal (archifactory/journal.py): a runtime file, never content.
+*.journal.jsonl.lock

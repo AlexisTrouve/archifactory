@@ -1,0 +1,3 @@
+# Fix line endings for every contributor (Windows checkouts included): text files are stored LF.
+* text=auto eol=lf
+*.png binary

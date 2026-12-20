@@ -1,0 +1,50 @@
+{
+ "schema": "grove-map/3",
+ "repo": {"root": "C:/code/mini", "sha": "ABCDEF1234567", "generatedAt": "2026-12-20T20:00:00Z", "tool": "grove_map 3.0.0 (fixture)"},
+ "modules": [
+  {"id": "Alpha", "class": {"file": "src/modules/Alpha/Alpha.h", "line": 5}, "dir": "src/modules/Alpha", "files": ["src/modules/Alpha/Alpha.cpp", "src/modules/Alpha/Alpha.h"], "linesOfCode": 50},
+  {"id": "Beta", "class": {"file": "src/modules/Beta/Beta.h", "line": 4}, "dir": "src/modules/Beta", "files": ["src/modules/Beta/Beta.cpp", "src/modules/Beta/Beta.h"], "linesOfCode": 40},
+  {"id": "Gamma", "class": {"file": "src/modules/Gamma/Gamma.h", "line": 3}, "dir": "src/modules/Gamma", "files": ["src/modules/Gamma/Gamma.cpp"], "linesOfCode": 10}
+ ],
+ "topics": [
+  {"id": "a:thing", "pattern": false, "constant": "ns::kThing", "definedAt": {"file": "src/Topics.h", "line": 3},
+   "publishers": [{"module": "Alpha", "function": "Alpha::process", "loc": {"file": "src/modules/Alpha/Alpha.cpp", "line": 15}}],
+   "subscribers": [
+    {"module": "Beta", "function": "Beta::onThing", "loc": {"file": "src/modules/Beta/Beta.cpp", "line": 13}},
+    {"module": "Gamma", "function": "Gamma::process", "loc": {"file": "src/modules/Gamma/Gamma.cpp", "line": 5}},
+    {"module": null, "function": "freeTool", "loc": {"file": "src/Tool.cpp", "line": 9}}]}
+ ],
+ "edges": [
+  {"from": "Alpha", "to": "Beta", "kind": "topic", "via": "a:thing", "evidence": [{"file": "src/modules/Alpha/Alpha.cpp", "line": 15}, {"file": "src/modules/Beta/Beta.cpp", "line": 13}]},
+  {"from": "Alpha", "to": "Gamma", "kind": "topic", "via": "a:thing", "evidence": [{"file": "src/modules/Alpha/Alpha.cpp", "line": 15}, {"file": "src/modules/Gamma/Gamma.cpp", "line": 5}]},
+  {"from": "Alpha", "to": null, "kind": "topic", "via": "a:thing", "evidence": [{"file": "src/modules/Alpha/Alpha.cpp", "line": 15}, {"file": "src/Tool.cpp", "line": 9}]},
+  {"from": "Beta", "to": "Alpha", "kind": "view", "via": "beta.state", "evidence": [{"file": "src/modules/Beta/Beta.cpp", "line": 30}, {"file": "src/modules/Alpha/Alpha.cpp", "line": 12}]},
+  {"from": "Alpha", "to": "Beta", "kind": "include", "via": "Beta.h", "evidence": [{"file": "src/modules/Alpha/Alpha.cpp", "line": 1}]}
+ ],
+ "classes": [
+  {"id": "ns::Alpha", "name": "Alpha", "kind": "class", "module": "Alpha", "loc": {"file": "src/modules/Alpha/Alpha.h", "line": 5}, "lines": 20, "isModule": true, "isAbstract": false,
+   "fields": [{"name": "m_helper", "type": {"text": "Helper"}, "loc": {"file": "src/modules/Alpha/Alpha.h", "line": 20}}],
+   "methods": [
+    {"name": "process", "signature": "()", "loc": {"file": "src/modules/Alpha/Alpha.h", "line": 8}, "definedAt": {"file": "src/modules/Alpha/Alpha.cpp", "line": 10}, "lines": 20},
+    {"name": "configure", "signature": "(int)", "loc": {"file": "src/modules/Alpha/Alpha.h", "line": 9}, "definedAt": {"file": "src/modules/Alpha/Alpha.cpp", "line": 40}, "lines": 5},
+    {"name": "configure", "signature": "(int, int)", "loc": {"file": "src/modules/Alpha/Alpha.h", "line": 10}, "definedAt": {"file": "src/modules/Alpha/Alpha.cpp", "line": 50}, "lines": 5}]},
+  {"id": "ns::Helper", "name": "Helper", "kind": "struct", "module": null, "loc": {"file": "src/Helper.h", "line": 3}, "lines": 10, "isModule": false, "isAbstract": false,
+   "fields": [], "methods": [{"name": "run", "signature": "()", "loc": {"file": "src/Helper.cpp", "line": 3}, "lines": 10}]},
+  {"id": "ns::Deep", "name": "Deep", "kind": "class", "module": null, "loc": {"file": "src/Deep.h", "line": 2}, "lines": 4, "isModule": false, "isAbstract": false, "fields": [], "methods": []},
+  {"id": "ns::Shared", "name": "Shared", "kind": "class", "module": null, "loc": {"file": "src/Shared.h", "line": 2}, "lines": 4, "isModule": false, "isAbstract": false, "fields": [], "methods": []},
+  {"id": "ns::Beta", "name": "Beta", "kind": "class", "module": "Beta", "loc": {"file": "src/modules/Beta/Beta.h", "line": 4}, "lines": 15, "isModule": true, "isAbstract": false,
+   "fields": [],
+   "methods": [
+    {"name": "onThing", "signature": "(const Message&)", "loc": {"file": "src/modules/Beta/Beta.h", "line": 6}, "definedAt": {"file": "src/modules/Beta/Beta.cpp", "line": 12}, "lines": 8},
+    {"name": "process", "signature": "()", "loc": {"file": "src/modules/Beta/Beta.h", "line": 7}, "definedAt": {"file": "src/modules/Beta/Beta.cpp", "line": 25}, "lines": 10}]},
+  {"id": "ns::Gamma", "name": "Gamma", "kind": "class", "module": "Gamma", "loc": {"file": "src/modules/Gamma/Gamma.h", "line": 3}, "lines": 5, "isModule": true, "isAbstract": false,
+   "fields": [], "methods": [{"name": "process", "signature": "()", "loc": {"file": "src/modules/Gamma/Gamma.cpp", "line": 4}, "lines": 3}]}
+ ],
+ "classRelations": [
+  {"from": "ns::Alpha", "to": "ns::Helper", "external": false, "kind": "composes", "via": "m_helper", "evidence": [{"file": "src/modules/Alpha/Alpha.h", "line": 20}]},
+  {"from": "ns::Helper", "to": "ns::Deep", "external": false, "kind": "owns", "via": "m_deep", "evidence": [{"file": "src/Helper.h", "line": 8}]},
+  {"from": "ns::Deep", "to": "ns::Helper", "external": false, "kind": "inherits", "via": null, "evidence": [{"file": "src/Deep.h", "line": 2}]},
+  {"from": "ns::Alpha", "to": "ns::Shared", "external": false, "kind": "composes", "via": "m_shared", "evidence": [{"file": "src/modules/Alpha/Alpha.h", "line": 21}]},
+  {"from": "ns::Beta", "to": "ns::Shared", "external": false, "kind": "aggregates", "via": "m_shared", "evidence": [{"file": "src/modules/Beta/Beta.h", "line": 12}]}
+ ]
+}

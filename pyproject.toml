@@ -1,0 +1,50 @@
+# WHAT : packaging, optional extras and the pytest configuration of archifactory.
+# WHY  : one `pip install -e ".[test,cpp,mcp,e2e]"` must give a contributor (and the CI) everything the suite runs;
+#        each extra is only what one feature needs, so the core (model, validator, viewer, journal) stays jsonschema-only.
+# HOW  : setuptools; the JSON schemas and the viewer's static files are package data, so an installed wheel can
+#        validate a model and build a viewer page without the repository next to it.
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "archifactory"
+version = "0.1.0"
+description = "Software architecture drawn as a factory: blocks, stations, trains and production chains anchored on real code."
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "Alexis Trouvé" }]
+requires-python = ">=3.10"
+dependencies = ["jsonschema>=4.18"]
+keywords = ["architecture", "c++", "visualization", "uml", "mcp", "code-map"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: C++",
+  "Topic :: Software Development :: Documentation",
+]
+
+[project.optional-dependencies]
+# source scan of the C++ adapters (adapters/common/cpp_scan.py): generic C++ and GroveEngine
+cpp = ["tree-sitter>=0.23", "tree-sitter-cpp>=0.23"]
+# the MCP server of a model (python -m archifactory.mcp)
+mcp = ["mcp>=1.20"]
+# headless browser for the viewer's E2E tests and captures (then: python -m playwright install chromium)
+e2e = ["playwright>=1.40"]
+test = ["pytest>=8"]
+dev = ["archifactory[test,cpp,mcp,e2e]"]
+
+[tool.setuptools.packages.find]
+include = ["archifactory*", "adapters*"]
+
+[tool.setuptools.package-data]
+archifactory = ["schema/*.json", "viewer/index.html", "viewer/js/*.js"]
+
+[tool.pytest.ini_options]
+# examples/private is git-ignored: its tests run where it exists, and pytest ignores it where it does not.
+testpaths = ["tests", "examples/private"]
+# Repository root and tests/ on sys.path: `archifactory`, `adapters` and `conftest` import without install.
+pythonpath = [".", "tests"]

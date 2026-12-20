@@ -1,0 +1,978 @@
+{
+ "schema": "grove-map/3",
+ "repo": {
+  "root": "C:/code/harbor",
+  "sha": "1234567ABCDEF",
+  "generatedAt": "2026-12-21T09:00:00Z",
+  "tool": "grove_map 3.0.0 (fixture)"
+ },
+ "modules": [
+  {
+   "id": "DockModule",
+   "class": {
+    "file": "src/modules/Dock/DockModule.h",
+    "line": 5
+   },
+   "dir": "src/modules/Dock",
+   "files": [
+    "src/modules/Dock/DockModule.cpp",
+    "src/modules/Dock/DockModule.h"
+   ],
+   "linesOfCode": 24,
+   "includes": [
+    {
+     "from": "src/modules/Dock/DockModule.h",
+     "path": "Dock.h",
+     "resolved": "src/Dock.h",
+     "kind": "shared",
+     "loc": {
+      "file": "src/modules/Dock/DockModule.h",
+      "line": 2
+     }
+    },
+    {
+     "from": "src/modules/Dock/DockModule.h",
+     "path": "DockTopics.h",
+     "resolved": "src/DockTopics.h",
+     "kind": "shared",
+     "loc": {
+      "file": "src/modules/Dock/DockModule.h",
+      "line": 2
+     }
+    },
+    {
+     "from": "src/modules/Dock/DockModule.cpp",
+     "path": "Tides.h",
+     "resolved": "src/Tides.h",
+     "kind": "shared",
+     "loc": {
+      "file": "src/modules/Dock/DockModule.cpp",
+      "line": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "CraneModule",
+   "class": {
+    "file": "src/modules/Crane/CraneModule.h",
+    "line": 5
+   },
+   "dir": "src/modules/Crane",
+   "files": [
+    "src/modules/Crane/CraneModule.cpp",
+    "src/modules/Crane/CraneModule.h"
+   ],
+   "linesOfCode": 20,
+   "includes": [
+    {
+     "from": "src/modules/Crane/CraneModule.h",
+     "path": "CraneDesk.h",
+     "resolved": "src/CraneDesk.h",
+     "kind": "shared",
+     "loc": {
+      "file": "src/modules/Crane/CraneModule.h",
+      "line": 2
+     }
+    },
+    {
+     "from": "src/modules/Crane/CraneModule.h",
+     "path": "TugLink.h",
+     "resolved": "src/TugLink.h",
+     "kind": "shared",
+     "loc": {
+      "file": "src/modules/Crane/CraneModule.h",
+      "line": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "StoreModule",
+   "class": {
+    "file": "src/modules/Store/StoreModule.h",
+    "line": 3
+   },
+   "dir": "src/modules/Store",
+   "files": [
+    "src/modules/Store/StoreModule.cpp",
+    "src/modules/Store/StoreModule.h"
+   ],
+   "linesOfCode": 14,
+   "includes": [
+    {
+     "from": "src/modules/Store/StoreModule.cpp",
+     "path": "CargoTopics.h",
+     "resolved": "src/CargoTopics.h",
+     "kind": "shared",
+     "loc": {
+      "file": "src/modules/Store/StoreModule.cpp",
+      "line": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "TestStore",
+   "class": {
+    "file": "benches/Store/TestStore.cpp",
+    "line": 3
+   },
+   "dir": "benches/Store",
+   "files": [
+    "benches/Store/TestStore.cpp"
+   ],
+   "linesOfCode": 7,
+   "includes": [
+    {
+     "from": "benches/Store/TestStore.cpp",
+     "path": "CargoTopics.h",
+     "resolved": "src/CargoTopics.h",
+     "kind": "shared",
+     "loc": {
+      "file": "benches/Store/TestStore.cpp",
+      "line": 2
+     }
+    }
+   ]
+  }
+ ],
+ "topics": [
+  {
+   "id": "dock:arrived",
+   "pattern": false,
+   "constant": "harbor::dock_topics::kArrived",
+   "definedAt": {
+    "file": "src/DockTopics.h",
+    "line": 3
+   },
+   "publishers": [
+    {
+     "module": "DockModule",
+     "function": "DockModule::process",
+     "loc": {
+      "file": "src/modules/Dock/DockModule.cpp",
+      "line": 9
+     }
+    }
+   ],
+   "subscribers": [
+    {
+     "module": "CraneModule",
+     "function": "CraneModule::process",
+     "loc": {
+      "file": "src/modules/Crane/CraneModule.cpp",
+      "line": 6
+     }
+    },
+    {
+     "module": null,
+     "function": "TugLink::listen",
+     "loc": {
+      "file": "src/TugLink.h",
+      "line": 10
+     }
+    }
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "from": "DockModule",
+   "to": "CraneModule",
+   "kind": "topic",
+   "via": "dock:arrived",
+   "evidence": [
+    {
+     "file": "src/modules/Dock/DockModule.cpp",
+     "line": 9
+    },
+    {
+     "file": "src/modules/Crane/CraneModule.cpp",
+     "line": 6
+    }
+   ]
+  },
+  {
+   "from": "DockModule",
+   "to": null,
+   "kind": "topic",
+   "via": "dock:arrived",
+   "evidence": [
+    {
+     "file": "src/modules/Dock/DockModule.cpp",
+     "line": 9
+    },
+    {
+     "file": "src/TugLink.h",
+     "line": 10
+    }
+   ]
+  },
+  {
+   "from": "DockModule",
+   "to": null,
+   "kind": "view",
+   "via": "dock.berths",
+   "evidence": [
+    {
+     "file": "src/modules/Dock/DockModule.cpp",
+     "line": 10
+    },
+    {
+     "file": "src/CraneDesk.h",
+     "line": 8
+    }
+   ]
+  },
+  {
+   "from": "CraneModule",
+   "to": "DockModule",
+   "kind": "include",
+   "via": "Dock.h",
+   "evidence": [
+    {
+     "file": "src/TugLink.h",
+     "line": 2
+    }
+   ]
+  }
+ ],
+ "classes": [
+  {
+   "id": "harbor::DockModule",
+   "name": "DockModule",
+   "kind": "class",
+   "module": "DockModule",
+   "loc": {
+    "file": "src/modules/Dock/DockModule.h",
+    "line": 5
+   },
+   "lines": 7,
+   "isModule": true,
+   "isAbstract": false,
+   "template": null,
+   "outer": null,
+   "bases": [],
+   "fields": [
+    {
+     "name": "m_dock",
+     "type": {
+      "text": "Dock",
+      "refs": [
+       "harbor::Dock"
+      ],
+      "holding": "value"
+     },
+     "access": "private",
+     "static": false,
+     "loc": {
+      "file": "src/modules/Dock/DockModule.h",
+      "line": 9
+     }
+    },
+    {
+     "name": "m_board",
+     "type": {
+      "text": "BerthBoard",
+      "refs": [
+       "harbor::BerthBoard"
+      ],
+      "holding": "value"
+     },
+     "access": "private",
+     "static": false,
+     "loc": {
+      "file": "src/modules/Dock/DockModule.h",
+      "line": 10
+     }
+    }
+   ],
+   "methods": [
+    {
+     "name": "process",
+     "signature": "()",
+     "returnType": {
+      "text": "void",
+      "refs": [],
+      "holding": "value"
+     },
+     "params": [],
+     "access": "public",
+     "loc": {
+      "file": "src/modules/Dock/DockModule.h",
+      "line": 7
+     },
+     "lines": 5,
+     "definedAt": {
+      "file": "src/modules/Dock/DockModule.cpp",
+      "line": 7
+     }
+    }
+   ]
+  },
+  {
+   "id": "harbor::Dock",
+   "name": "Dock",
+   "kind": "class",
+   "module": null,
+   "loc": {
+    "file": "src/Dock.h",
+    "line": 4
+   },
+   "lines": 8,
+   "isModule": false,
+   "isAbstract": false,
+   "template": null,
+   "outer": null,
+   "bases": [],
+   "fields": [
+    {
+     "name": "m_free",
+     "type": {
+      "text": "int",
+      "refs": [],
+      "holding": "value"
+     },
+     "access": "private",
+     "static": false,
+     "loc": {
+      "file": "src/Dock.h",
+      "line": 10
+     }
+    }
+   ],
+   "methods": [
+    {
+     "name": "berthFree",
+     "signature": "(int)",
+     "returnType": {
+      "text": "bool",
+      "refs": [],
+      "holding": "value"
+     },
+     "params": [],
+     "access": "public",
+     "loc": {
+      "file": "src/Dock.h",
+      "line": 6
+     },
+     "lines": 1,
+     "definedAt": {
+      "file": "src/Dock.cpp",
+      "line": 3
+     }
+    },
+    {
+     "name": "moor",
+     "signature": "()",
+     "returnType": {
+      "text": "void",
+      "refs": [],
+      "holding": "value"
+     },
+     "params": [],
+     "access": "public",
+     "loc": {
+      "file": "src/Dock.h",
+      "line": 7
+     },
+     "lines": 4,
+     "definedAt": {
+      "file": "src/Dock.cpp",
+      "line": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "harbor::Dock::Pier",
+   "name": "Pier",
+   "kind": "struct",
+   "module": null,
+   "loc": {
+    "file": "src/Dock.h",
+    "line": 8
+   },
+   "lines": 1,
+   "isModule": false,
+   "isAbstract": false,
+   "template": null,
+   "outer": "harbor::Dock",
+   "bases": [],
+   "fields": [
+    {
+     "name": "length",
+     "type": {
+      "text": "int",
+      "refs": [],
+      "holding": "value"
+     },
+     "access": "private",
+     "static": false,
+     "loc": {
+      "file": "src/Dock.h",
+      "line": 8
+     }
+    }
+   ],
+   "methods": []
+  },
+  {
+   "id": "harbor::Rope",
+   "name": "Rope",
+   "kind": "struct",
+   "module": null,
+   "loc": {
+    "file": "src/Rope.h",
+    "line": 3
+   },
+   "lines": 3,
+   "isModule": false,
+   "isAbstract": false,
+   "template": null,
+   "outer": null,
+   "bases": [],
+   "fields": [],
+   "methods": [
+    {
+     "name": "tie",
+     "signature": "()",
+     "returnType": {
+      "text": "void",
+      "refs": [],
+      "holding": "value"
+     },
+     "params": [],
+     "access": "public",
+     "loc": {
+      "file": "src/Rope.h",
+      "line": 4
+     },
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "id": "harbor::BerthBoard",
+   "name": "BerthBoard",
+   "kind": "struct",
+   "module": null,
+   "loc": {
+    "file": "src/DockTopics.h",
+    "line": 7
+   },
+   "lines": 4,
+   "isModule": false,
+   "isAbstract": false,
+   "template": null,
+   "outer": null,
+   "bases": [],
+   "fields": [
+    {
+     "name": "n",
+     "type": {
+      "text": "int",
+      "refs": [],
+      "holding": "value"
+     },
+     "access": "private",
+     "static": false,
+     "loc": {
+      "file": "src/DockTopics.h",
+      "line": 9
+     }
+    }
+   ],
+   "methods": [
+    {
+     "name": "count",
+     "signature": "()",
+     "returnType": {
+      "text": "int",
+      "refs": [],
+      "holding": "value"
+     },
+     "params": [],
+     "access": "public",
+     "loc": {
+      "file": "src/DockTopics.h",
+      "line": 8
+     },
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "id": "harbor::CraneModule",
+   "name": "CraneModule",
+   "kind": "class",
+   "module": "CraneModule",
+   "loc": {
+    "file": "src/modules/Crane/CraneModule.h",
+    "line": 5
+   },
+   "lines": 7,
+   "isModule": true,
+   "isAbstract": false,
+   "template": null,
+   "outer": null,
+   "bases": [],
+   "fields": [
+    {
+     "name": "m_desk",
+     "type": {
+      "text": "CraneDesk",
+      "refs": [
+       "harbor::CraneDesk"
+      ],
+      "holding": "value"
+     },
+     "access": "private",
+     "static": false,
+     "loc": {
+      "file": "src/modules/Crane/CraneModule.h",
+      "line": 9
+     }
+    },
+    {
+     "name": "m_tug",
+     "type": {
+      "text": "TugLink",
+      "refs": [
+       "harbor::TugLink"
+      ],
+      "holding": "value"
+     },
+     "access": "private",
+     "static": false,
+     "loc": {
+      "file": "src/modules/Crane/CraneModule.h",
+      "line": 10
+     }
+    }
+   ],
+   "methods": [
+    {
+     "name": "process",
+     "signature": "()",
+     "returnType": {
+      "text": "void",
+      "refs": [],
+      "holding": "value"
+     },
+     "params": [],
+     "access": "public",
+     "loc": {
+      "file": "src/modules/Crane/CraneModule.h",
+      "line": 7
+     },
+     "lines": 5,
+     "definedAt": {
+      "file": "src/modules/Crane/CraneModule.cpp",
+      "line": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "harbor::CraneDesk",
+   "name": "CraneDesk",
+   "kind": "class",
+   "module": null,
+   "loc": {
+    "file": "src/CraneDesk.h",
+    "line": 5
+   },
+   "lines": 15,
+   "isModule": false,
+   "isAbstract": false,
+   "template": null,
+   "outer": null,
+   "bases": [],
+   "fields": [
+    {
+     "name": "m_berths",
+     "type": {
+      "text": "grove::ViewHandle<BerthBoard>",
+      "refs": [
+       "harbor::BerthBoard"
+      ],
+      "holding": "other"
+     },
+     "access": "private",
+     "static": false,
+     "loc": {
+      "file": "src/CraneDesk.h",
+      "line": 16
+     }
+    },
+    {
+     "name": "m_out",
+     "type": {
+      "text": "grove::PacketOutbox<CargoLot>",
+      "refs": [
+       "harbor::CargoLot"
+      ],
+      "holding": "other"
+     },
+     "access": "private",
+     "static": false,
+     "loc": {
+      "file": "src/CraneDesk.h",
+      "line": 17
+     }
+    }
+   ],
+   "methods": [
+    {
+     "name": "take",
+     "signature": "(grove::ModuleViews&, grove::ModulePackets*)",
+     "returnType": {
+      "text": "void",
+      "refs": [],
+      "holding": "value"
+     },
+     "params": [],
+     "access": "public",
+     "loc": {
+      "file": "src/CraneDesk.h",
+      "line": 7
+     },
+     "lines": 4
+    },
+    {
+     "name": "post",
+     "signature": "()",
+     "returnType": {
+      "text": "void",
+      "refs": [],
+      "holding": "value"
+     },
+     "params": [],
+     "access": "public",
+     "loc": {
+      "file": "src/CraneDesk.h",
+      "line": 11
+     },
+     "lines": 4
+    }
+   ]
+  },
+  {
+   "id": "harbor::TugLink",
+   "name": "TugLink",
+   "kind": "class",
+   "module": null,
+   "loc": {
+    "file": "src/TugLink.h",
+    "line": 4
+   },
+   "lines": 10,
+   "isModule": false,
+   "isAbstract": false,
+   "template": null,
+   "outer": null,
+   "bases": [],
+   "fields": [
+    {
+     "name": "m_direct",
+     "type": {
+      "text": "Dock*",
+      "refs": [
+       "harbor::Dock"
+      ],
+      "holding": "raw_ptr"
+     },
+     "access": "private",
+     "static": false,
+     "loc": {
+      "file": "src/TugLink.h",
+      "line": 12
+     }
+    }
+   ],
+   "methods": [
+    {
+     "name": "attach",
+     "signature": "(Dock&)",
+     "returnType": {
+      "text": "void",
+      "refs": [],
+      "holding": "value"
+     },
+     "params": [],
+     "access": "public",
+     "loc": {
+      "file": "src/TugLink.h",
+      "line": 6
+     },
+     "lines": 1
+    },
+    {
+     "name": "pull",
+     "signature": "()",
+     "returnType": {
+      "text": "void",
+      "refs": [],
+      "holding": "value"
+     },
+     "params": [],
+     "access": "public",
+     "loc": {
+      "file": "src/TugLink.h",
+      "line": 7
+     },
+     "lines": 3
+    },
+    {
+     "name": "listen",
+     "signature": "()",
+     "returnType": {
+      "text": "void",
+      "refs": [],
+      "holding": "value"
+     },
+     "params": [],
+     "access": "public",
+     "loc": {
+      "file": "src/TugLink.h",
+      "line": 10
+     },
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "id": "harbor::CargoLot",
+   "name": "CargoLot",
+   "kind": "struct",
+   "module": null,
+   "loc": {
+    "file": "src/CargoTopics.h",
+    "line": 6
+   },
+   "lines": 3,
+   "isModule": false,
+   "isAbstract": false,
+   "template": null,
+   "outer": null,
+   "bases": [],
+   "fields": [
+    {
+     "name": "crates",
+     "type": {
+      "text": "int",
+      "refs": [],
+      "holding": "value"
+     },
+     "access": "private",
+     "static": false,
+     "loc": {
+      "file": "src/CargoTopics.h",
+      "line": 7
+     }
+    }
+   ],
+   "methods": []
+  },
+  {
+   "id": "harbor::StoreModule",
+   "name": "StoreModule",
+   "kind": "class",
+   "module": "StoreModule",
+   "loc": {
+    "file": "src/modules/Store/StoreModule.h",
+    "line": 3
+   },
+   "lines": 4,
+   "isModule": true,
+   "isAbstract": false,
+   "template": null,
+   "outer": null,
+   "bases": [],
+   "fields": [],
+   "methods": [
+    {
+     "name": "process",
+     "signature": "()",
+     "returnType": {
+      "text": "void",
+      "refs": [],
+      "holding": "value"
+     },
+     "params": [],
+     "access": "public",
+     "loc": {
+      "file": "src/modules/Store/StoreModule.h",
+      "line": 5
+     },
+     "lines": 3,
+     "definedAt": {
+      "file": "src/modules/Store/StoreModule.cpp",
+      "line": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "harbor::TestStore",
+   "name": "TestStore",
+   "kind": "struct",
+   "module": "TestStore",
+   "loc": {
+    "file": "benches/Store/TestStore.cpp",
+    "line": 3
+   },
+   "lines": 4,
+   "isModule": false,
+   "isAbstract": false,
+   "template": null,
+   "outer": null,
+   "bases": [],
+   "fields": [
+    {
+     "name": "sample",
+     "type": {
+      "text": "CargoLot",
+      "refs": [
+       "harbor::CargoLot"
+      ],
+      "holding": "value"
+     },
+     "access": "private",
+     "static": false,
+     "loc": {
+      "file": "benches/Store/TestStore.cpp",
+      "line": 4
+     }
+    }
+   ],
+   "methods": [
+    {
+     "name": "run",
+     "signature": "()",
+     "returnType": {
+      "text": "void",
+      "refs": [],
+      "holding": "value"
+     },
+     "params": [],
+     "access": "public",
+     "loc": {
+      "file": "benches/Store/TestStore.cpp",
+      "line": 5
+     },
+     "lines": 1
+    }
+   ]
+  }
+ ],
+ "classRelations": [
+  {
+   "from": "harbor::DockModule",
+   "to": "harbor::Dock",
+   "external": false,
+   "kind": "composes",
+   "via": "m_dock",
+   "multiplicity": "1",
+   "crossModule": false,
+   "evidence": [
+    {
+     "file": "src/modules/Dock/DockModule.h",
+     "line": 9
+    }
+   ]
+  },
+  {
+   "from": "harbor::DockModule",
+   "to": "harbor::BerthBoard",
+   "external": false,
+   "kind": "composes",
+   "via": "m_board",
+   "multiplicity": "1",
+   "crossModule": false,
+   "evidence": [
+    {
+     "file": "src/modules/Dock/DockModule.h",
+     "line": 10
+    }
+   ]
+  },
+  {
+   "from": "harbor::CraneModule",
+   "to": "harbor::CraneDesk",
+   "external": false,
+   "kind": "composes",
+   "via": "m_desk",
+   "multiplicity": "1",
+   "crossModule": false,
+   "evidence": [
+    {
+     "file": "src/modules/Crane/CraneModule.h",
+     "line": 9
+    }
+   ]
+  },
+  {
+   "from": "harbor::CraneModule",
+   "to": "harbor::TugLink",
+   "external": false,
+   "kind": "composes",
+   "via": "m_tug",
+   "multiplicity": "1",
+   "crossModule": false,
+   "evidence": [
+    {
+     "file": "src/modules/Crane/CraneModule.h",
+     "line": 10
+    }
+   ]
+  },
+  {
+   "from": "harbor::TugLink",
+   "to": "harbor::Dock",
+   "external": false,
+   "kind": "associates",
+   "via": "m_direct",
+   "multiplicity": "1",
+   "crossModule": true,
+   "evidence": [
+    {
+     "file": "src/TugLink.h",
+     "line": 12
+    }
+   ]
+  },
+  {
+   "from": "harbor::Dock",
+   "to": "harbor::Rope",
+   "external": false,
+   "kind": "uses",
+   "via": "moor",
+   "multiplicity": "1",
+   "crossModule": false,
+   "evidence": [
+    {
+     "file": "src/Dock.cpp",
+     "line": 5
+    }
+   ]
+  },
+  {
+   "from": "harbor::TestStore",
+   "to": "harbor::CargoLot",
+   "external": false,
+   "kind": "composes",
+   "via": "sample",
+   "multiplicity": "1",
+   "crossModule": true,
+   "evidence": [
+    {
+     "file": "benches/Store/TestStore.cpp",
+     "line": 4
+    }
+   ]
+  }
+ ]
+}

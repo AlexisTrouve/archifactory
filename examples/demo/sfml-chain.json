@@ -1,0 +1,33 @@
+{
+  "about": "A production chain built by hand on SFML 2.6.2 (commit 5383d2b3): what happens between `window.draw(sprite)` and the frame on screen. Each step is anchored on extracted elements (file:line + symbol, checked on every extraction). Applied as journal operations by examples/demo/fetch_and_build.py, author `agent`: the chain stays `proposed` until a human validates it in the viewer's « Propositions » panel.",
+  "author": "agent",
+  "chain": "chain:draw-a-sprite",
+  "ops": [
+    {"op": "chain.create", "id": "chain:draw-a-sprite", "name": "Draw a sprite, show the frame",
+     "summary": "window.draw(sprite) then window.display(): Graphics hands vertices and a texture to OpenGL, the Window module owns the context that presents the frame."},
+    {"op": "chain.step.add", "chain": "chain:draw-a-sprite", "step": "sprite-quad",
+     "title": "The sprite hands its textured quad to the target",
+     "text": "Sprite::draw adds its transform and texture to the render states and asks the target to draw its 4 vertices.",
+     "elements": ["member:sf::Sprite::draw"]},
+    {"op": "chain.step.add", "chain": "chain:draw-a-sprite", "step": "target-draws",
+     "title": "The render target draws the vertices",
+     "text": "RenderTarget::draw makes its context current, applies the states, then issues the OpenGL draw.",
+     "elements": ["member:sf::RenderTarget::draw", "member:sf::RenderTarget::drawPrimitives"]},
+    {"op": "chain.step.add", "chain": "chain:draw-a-sprite", "step": "texture-bound",
+     "title": "The texture is bound",
+     "elements": ["member:sf::RenderTarget::applyTexture", "member:sf::Texture::bind"]},
+    {"op": "chain.step.add", "chain": "chain:draw-a-sprite", "step": "graphics-to-window",
+     "title": "Activation crosses from Graphics into Window",
+     "text": "A RenderWindow IS a Window (it includes Window.hpp and inherits it): activating the target calls Window::setActive in the other module.",
+     "elements": ["member:sf::RenderWindow::setActive",
+                  "flow:call:sf::Window::setActive/src.SFML.Graphics->src.SFML.Window",
+                  "flow:include:include/SFML/Window/Window.hpp/src.SFML.Graphics->src.SFML.Window"]},
+    {"op": "chain.step.add", "chain": "chain:draw-a-sprite", "step": "context-current",
+     "title": "The window makes its OpenGL context current",
+     "elements": ["member:sf::Window::setActive", "member:sf::priv::GlContext::setActive"]},
+    {"op": "chain.step.add", "chain": "chain:draw-a-sprite", "step": "frame-shown",
+     "title": "display() presents the back buffer",
+     "text": "Window::display asks the platform context (WGL, GLX, EGL…) to swap buffers, then sleeps to honour the frame-rate limit.",
+     "elements": ["member:sf::Window::display", "member:sf::priv::GlContext::display"]}
+  ]
+}

@@ -1,0 +1,395 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/archifactory/archifactory/schema/archifactory.schema.json",
+  "title": "archifactory model, format archifactory/0",
+  "description": "A software architecture drawn as a factory. Three layers with three owners: `extracted` is regenerated from the code by an adapter and never edited by hand; `designed` and `chains` are written by a human or an agent and survive a re-extraction. Every cross-reference uses STABLE identifiers built from qualified names (see docs/langage.md). Rules JSON Schema cannot express (unique ids, referential integrity, flow direction, anchor freshness) are enforced by archifactory/validate.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "extracted", "designed", "chains"],
+  "properties": {
+    "format": { "const": "archifactory/0" },
+    "extracted": { "$ref": "#/$defs/extracted" },
+    "designed": { "$ref": "#/$defs/designed" },
+    "chains": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/chain" }
+    }
+  },
+  "$defs": {
+    "unitId": {
+      "description": "module:<name> | class:<qualified class> | function:<qualified function> | member:<qualified class>::<member name>. Overloads share one member id on purpose: a signature edit must not break an anchor.",
+      "type": "string",
+      "pattern": "^(module|class|function|member):\\S.*$"
+    },
+    "carrierId": {
+      "description": "<kind>:<name as written in the code> — the topic string, the view name, the packet name, the qualified callee for a direct call, or the repository path of an included header.",
+      "type": "string",
+      "pattern": "^(topic|view|packet|call|include):\\S.*$"
+    },
+    "portId": {
+      "description": "port:<module name>/<in|out>/<carrier id> — one station per block, direction and carrier.",
+      "type": "string",
+      "pattern": "^port:[^/\\s]+/(in|out)/(topic|view|packet|call|include):\\S.*$"
+    },
+    "flowId": {
+      "description": "flow:<carrier id>/<from module>-><to module>.",
+      "type": "string",
+      "pattern": "^flow:(topic|view|packet|call|include):.+/[^/\\s]+->[^/\\s]+$"
+    },
+    "relationId": {
+      "description": "rel:<kind>/<from unit id>-><to unit id>/<label>.",
+      "type": "string",
+      "pattern": "^rel:(own|agg|assoc|inh|uses|call)/.+->.+/.*$"
+    },
+    "extractedId": {
+      "description": "Anything an anchor may point at in the extracted layer.",
+      "anyOf": [
+        { "$ref": "#/$defs/unitId" },
+        { "$ref": "#/$defs/carrierId" },
+        { "$ref": "#/$defs/portId" },
+        { "$ref": "#/$defs/flowId" },
+        { "$ref": "#/$defs/relationId" }
+      ]
+    },
+    "slug": {
+      "description": "Local name chosen by whoever writes the designed layer; stable because nobody but its author renames it.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*$"
+    },
+    "commit": {
+      "description": "Fingerprint of the source the extraction was read from (a VCS revision, 7 to 64 hex chars).",
+      "type": "string",
+      "pattern": "^[0-9a-f]{7,64}$"
+    },
+    "author": { "enum": ["human", "agent", "script"] },
+    "origin": {
+      "description": "Where an element lives in the code: repository-relative path, 1-based line, optional last line of its body.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "line"],
+      "properties": {
+        "file": { "type": "string", "minLength": 1, "pattern": "^[^\\\\]+$" },
+        "line": { "type": "integer", "minimum": 1 },
+        "endLine": { "type": "integer", "minimum": 1 }
+      }
+    },
+
+    "extracted": {
+      "description": "Layer written ONLY by an adapter. A re-extraction replaces it wholesale.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "units", "carriers", "ports", "flows", "relations"],
+      "properties": {
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["repository", "commit", "generatedAt", "extractor"],
+          "properties": {
+            "repository": { "type": "string", "minLength": 1 },
+            "commit": { "$ref": "#/$defs/commit" },
+            "generatedAt": { "type": "string", "format": "date-time" },
+            "extractor": { "type": "string", "minLength": 1 },
+            "scope": {
+              "description": "Present when only a slice of the code base was extracted: ports keep their off-slice peers in `outsidePeers`.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["modules"],
+              "properties": {
+                "modules": { "type": "array", "items": { "type": "string" }, "minItems": 1, "uniqueItems": true }
+              }
+            }
+          }
+        },
+        "units": { "type": "array", "items": { "$ref": "#/$defs/unit" } },
+        "carriers": { "type": "array", "items": { "$ref": "#/$defs/carrier" } },
+        "ports": { "type": "array", "items": { "$ref": "#/$defs/port" } },
+        "flows": { "type": "array", "items": { "$ref": "#/$defs/flow" } },
+        "relations": { "type": "array", "items": { "$ref": "#/$defs/relation" } }
+      }
+    },
+    "unit": {
+      "description": "A block (module), a class inside it, a free function, or a member of a class. The containment tree IS the zoom tree.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "name", "parent", "origin"],
+      "properties": {
+        "id": { "$ref": "#/$defs/unitId" },
+        "kind": { "enum": ["module", "class", "function", "member"] },
+        "name": { "type": "string", "minLength": 1 },
+        "parent": { "oneOf": [{ "$ref": "#/$defs/unitId" }, { "type": "null" }] },
+        "stereotype": { "type": "string", "description": "class | struct | interface | enum | module | union …, as the code says it." },
+        "memberKind": { "enum": ["method", "field"] },
+        "signature": { "type": "string" },
+        "overloads": { "type": "integer", "minimum": 1 },
+        "attachment": {
+          "description": "declared = the code says which block owns it; deduced = the adapter inferred it (e.g. through a chain of ownership). The renderer marks deduced ones.",
+          "enum": ["declared", "deduced"]
+        },
+        "doc": { "type": "string", "description": "One-line summary read from the code (header comment). The renderer cannot recompute it without the source." },
+        "metrics": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "loc": { "type": "integer", "minimum": 0 },
+            "files": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "origin": { "$ref": "#/$defs/origin" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "kind": { "const": "module" } } },
+          "then": { "properties": { "parent": { "type": "null" }, "id": { "pattern": "^module:" } } }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "class" } } },
+          "then": { "properties": { "id": { "pattern": "^class:" } } }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "function" } } },
+          "then": { "properties": { "id": { "pattern": "^function:" } } }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "member" } } },
+          "then": {
+            "required": ["memberKind"],
+            "properties": { "id": { "pattern": "^member:" }, "parent": { "type": "string", "pattern": "^class:" } }
+          }
+        }
+      ]
+    },
+    "carrier": {
+      "description": "What rides a track: a topic message, a view (state read in place), a packet (same-step lot), a direct call, or an included header (a compile-time dependency).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "name", "origin"],
+      "properties": {
+        "id": { "$ref": "#/$defs/carrierId" },
+        "kind": { "enum": ["topic", "view", "packet", "call", "include"] },
+        "name": { "type": "string", "minLength": 1 },
+        "constant": { "type": "string", "description": "The code constant that names it, when there is one." },
+        "origin": { "$ref": "#/$defs/origin" }
+      }
+    },
+    "site": {
+      "description": "One place in the code where a block publishes / subscribes / provides / reads / posts / calls. `unit` is the innermost extracted unit that holds that line (a member when known).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unit", "origin"],
+      "properties": {
+        "unit": { "$ref": "#/$defs/unitId" },
+        "origin": { "$ref": "#/$defs/origin" }
+      }
+    },
+    "port": {
+      "description": "A station on the edge of a block. Typed by its carrier kind; `direction` is mandatory: in = subscribed / read / received / called / included, out = published / provided / posted / calling / including.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "unit", "kind", "direction", "carrier", "sites"],
+      "properties": {
+        "id": { "$ref": "#/$defs/portId" },
+        "unit": { "type": "string", "pattern": "^module:" },
+        "kind": { "enum": ["topic", "view", "packet", "call", "include"] },
+        "direction": { "enum": ["in", "out"] },
+        "carrier": { "$ref": "#/$defs/carrierId" },
+        "sites": { "type": "array", "items": { "$ref": "#/$defs/site" }, "minItems": 1 },
+        "outsidePeers": {
+          "description": "Blocks at the other end that are not on this map (off-slice, or code the extractor attributes to no module). Drawn as a buffer stop / « … N others ».",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        }
+      }
+    },
+    "flow": {
+      "description": "One train: a carrier going from an out-port to an in-port of another block. Track thickness = number of flows sharing a segment (computed by the renderer).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "carrier", "from", "to", "evidence"],
+      "properties": {
+        "id": { "$ref": "#/$defs/flowId" },
+        "kind": { "enum": ["topic", "view", "packet", "call", "include"] },
+        "carrier": { "$ref": "#/$defs/carrierId" },
+        "from": { "$ref": "#/$defs/portId" },
+        "to": { "$ref": "#/$defs/portId" },
+        "evidence": { "type": "array", "items": { "$ref": "#/$defs/origin" }, "minItems": 1 }
+      }
+    },
+    "relation": {
+      "description": "A UML link inside an opened block (or across blocks): ownership, aggregation, association, inheritance, use, call.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "from", "to", "origin"],
+      "properties": {
+        "id": { "$ref": "#/$defs/relationId" },
+        "kind": { "enum": ["own", "agg", "assoc", "inh", "uses", "call"] },
+        "from": { "$ref": "#/$defs/unitId" },
+        "to": { "$ref": "#/$defs/unitId" },
+        "label": { "type": "string" },
+        "origin": { "$ref": "#/$defs/origin" }
+      }
+    },
+
+    "designed": {
+      "description": "Layer written by a human or an agent. References extracted ids; a re-extraction never rewrites it (dangling references are reported, not deleted).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["districts", "layout", "decisions"],
+      "properties": {
+        "districts": { "type": "array", "items": { "$ref": "#/$defs/district" } },
+        "layout": { "$ref": "#/$defs/layout" },
+        "decisions": { "type": "array", "items": { "$ref": "#/$defs/decision" } }
+      }
+    },
+    "district": {
+      "description": "A neighbourhood: a named group of blocks, the first zoom level. Proposed by a script or an agent, validated by the human.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "status", "author", "members"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^district:[a-z0-9][a-z0-9._-]*$" },
+        "name": { "type": "string", "minLength": 1 },
+        "summary": { "type": "string" },
+        "status": { "enum": ["proposed", "validated"] },
+        "author": { "$ref": "#/$defs/author" },
+        "members": { "description": "May be empty: a district named before its blocks are put in, or emptied by the human (kept: its name is a decision).", "type": "array", "items": { "type": "string", "pattern": "^module:" }, "uniqueItems": true }
+      }
+    },
+    "layout": {
+      "description": "Geography the human memorises. Stored because a recomputed layout would reshuffle the map; tracks, widths and zoom levels are NOT stored (computed).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["placements", "portSides"],
+      "properties": {
+        "placements": {
+          "description": "Grid cells. A module is placed on the map (cells of 4 world units). A class/function placement inside its parent block is read as an ORDER (rows by y, then x) unless `free` is set: then x/y are world units from the block's top-left corner (the block's own lattice).",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["unit", "x", "y"],
+            "properties": {
+              "unit": { "$ref": "#/$defs/unitId" },
+              "x": { "type": "integer" },
+              "y": { "type": "integer" },
+              "w": { "type": "integer", "minimum": 1 },
+              "h": { "type": "integer", "minimum": 1 },
+              "free": { "const": true, "description": "Class/function placed freely inside its block (phase 3): x/y are world units from the block's corner." }
+            }
+          }
+        },
+        "portSides": {
+          "description": "Which edge of its block a station sits on (N/E/S/W) and its rank along that edge. Unset ports get a computed side.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["port", "side"],
+            "properties": {
+              "port": { "$ref": "#/$defs/portId" },
+              "side": { "enum": ["N", "E", "S", "W"] },
+              "rank": { "type": "integer", "minimum": 0 }
+            }
+          }
+        },
+        "pins": {
+          "description": "Elements the human wants readable at their level even when the rule of 15 would fold them into « … N others ». The only zoom-related fact stored: it is a human choice, not computable.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/extractedId" },
+          "uniqueItems": true
+        }
+      }
+    },
+    "decision": {
+      "description": "An architecture decision, attached to the elements it constrains. It never changes the code nor the extracted layer: it says what the architecture SHOULD be (rename, move, cut) and is drawn as such on the map.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "status", "author", "about"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^decision:[a-z0-9][a-z0-9._-]*$" },
+        "title": { "type": "string", "minLength": 1 },
+        "text": { "type": "string" },
+        "status": { "enum": ["proposed", "accepted", "rejected", "superseded"] },
+        "author": { "$ref": "#/$defs/author" },
+        "date": { "type": "string", "format": "date" },
+        "about": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1, "uniqueItems": true },
+        "kind": {
+          "description": "note (free text, the default when absent) | rename (the responsibility carried by `about` should be called `to`) | move (the class/function in `about` should live in the block `to`) | cut (the flows / stations / carriers in `about` should not exist).",
+          "enum": ["note", "rename", "move", "cut"]
+        },
+        "to": { "type": "string", "minLength": 1, "description": "rename: the new name; move: the target block id." },
+        "gone": {
+          "description": "Recomputed at every materialisation / re-extraction: the references (about, and the target block of a move) that no longer resolve. Marked, never removed: the decision may be what the refactor was about.",
+          "type": "array", "items": { "type": "string" }, "minItems": 1, "uniqueItems": true
+        }
+      },
+      "allOf": [
+        { "if": { "required": ["kind"], "properties": { "kind": { "enum": ["rename", "move"] } } }, "then": { "required": ["to"] } },
+        { "if": { "required": ["kind"], "properties": { "kind": { "const": "move" } } }, "then": { "properties": { "to": { "pattern": "^module:" }, "about": { "maxItems": 1 } } } }
+      ]
+    },
+
+    "chain": {
+      "description": "A responsibility read as a production line: ordered steps (array order IS the order), each anchored on real code. Proposed by a script, chosen by an agent, validated by the human.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "status", "provenance", "steps"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^chain:[a-z0-9][a-z0-9._-]*$" },
+        "name": { "type": "string", "minLength": 1 },
+        "summary": { "type": "string" },
+        "status": { "enum": ["proposed", "validated"] },
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["proposedBy"],
+          "properties": {
+            "proposedBy": { "$ref": "#/$defs/author" },
+            "chosenBy": { "enum": ["human", "agent"] },
+            "validatedBy": { "const": "human" }
+          }
+        },
+        "steps": { "description": "May be empty while the chain is being drawn (a chain is validated only with steps).", "type": "array", "items": { "$ref": "#/$defs/step" } }
+      },
+      "if": { "properties": { "status": { "const": "validated" } } },
+      "then": { "properties": { "provenance": { "required": ["proposedBy", "validatedBy"] } } }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "anchors"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "title": { "type": "string", "minLength": 1 },
+        "text": { "type": "string" },
+        "anchors": { "type": "array", "items": { "$ref": "#/$defs/anchor" }, "minItems": 1 },
+        "proposedBy": { "enum": ["agent", "script"], "description": "Present while the step is a proposal of a non-human author: removed when a human accepts the step or validates its chain." }
+      }
+    },
+    "anchor": {
+      "description": "Ties a step to the code twice: by the stable id of an extracted element (survives line moves) and by a code location + the symbol expected there (survives renames of nothing — it is what gets re-verified).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["element", "code", "status", "checkedAt"],
+      "properties": {
+        "element": { "$ref": "#/$defs/extractedId" },
+        "code": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["file", "line", "symbol"],
+          "properties": {
+            "file": { "type": "string", "minLength": 1, "pattern": "^[^\\\\]+$" },
+            "line": { "type": "integer", "minimum": 1 },
+            "symbol": { "type": "string", "minLength": 1, "description": "Identifier that must appear on that line; lets a verifier re-find the line when the file moved." }
+          }
+        },
+        "status": { "enum": ["ok", "broken"] },
+        "reason": { "enum": ["element-gone", "code-gone"] },
+        "checkedAt": { "$ref": "#/$defs/commit" }
+      },
+      "if": { "properties": { "status": { "const": "broken" } } },
+      "then": { "required": ["reason"] },
+      "else": { "not": { "required": ["reason"] } }
+    }
+  }
+}

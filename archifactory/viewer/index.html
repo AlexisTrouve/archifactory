@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>archifactory — l'usine</title>
+<!-- An empty inline icon: without it the browser asks the server for /favicon.ico (a 404 console error). -->
+<link rel="icon" href="data:,">
+<!-- Static viewer: no external resource, system fonts only. `python -m archifactory.viewer build` inlines the
+     scripts below and fills the af-bundle slot; `serve` answers ?model=<path> with a bundle. -->
+<style>
+  :root { --bg:#16191d; --ground:#1b1f24; --panel:#20252b; --ink:#e6e6e6; --mute:#8b949e; --line:#323a43; --amber:#ffd166; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 13px/1.4 "Segoe UI", system-ui, sans-serif; }
+  header { height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 14px; border-bottom: 1px solid var(--line); background: #1a1e23; }
+  header h1 { font-size: 15px; margin: 0; font-weight: 600; }
+  header .sp { flex: 1; }
+  button { background: #2a3038; color: var(--ink); border: 1px solid #3b444e; border-radius: 4px; padding: 6px 11px; font: inherit; cursor: pointer; min-height: 32px; }
+  button:hover, button:focus-visible { border-color: #8b949e; outline: none; }
+  main { display: flex; height: calc(100% - 48px); }
+  #stage { flex: 1; position: relative; overflow: hidden; background: var(--ground); }
+  #cv { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  .chip { position: absolute; background: #14181dcc; border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; font-size: 12px; color: #c9d1d9; }
+  #ladder { left: 12px; bottom: 12px; display: flex; gap: 4px; align-items: center; color: var(--mute); }
+  #ladder span { padding: 2px 7px; border-radius: 4px; } #ladder span.on { background: var(--amber); color: #111; font-weight: 600; }
+  #status { right: 12px; bottom: 12px; font: 11.5px Consolas, monospace; }
+  #crumb { left: 12px; top: 10px; }
+  #chainNote { left: 12px; top: 44px; color: #ff8a8a; border-color: #a04040; }
+  #empty, #error { position: absolute; inset: 30% 20% auto 20%; text-align: center; padding: 24px; border: 2px dashed #3b444e; border-radius: 10px; color: var(--mute); background: #1b1f24ee; }
+  #error { color: #ff9a9a; border-color: #a04040; border-style: solid; }
+  body.dropping #stage { outline: 3px dashed var(--amber); outline-offset: -6px; }
+  aside { width: 380px; overflow-y: auto; border-left: 1px solid var(--line); background: var(--panel); padding: 10px 14px 30px; }
+  aside h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--mute); margin: 16px 0 6px; }
+  aside h3 { font-size: 14px; margin: 4px 0; } aside h4 { font-size: 12px; margin: 10px 0 4px; color: var(--mute); }
+  aside p { margin: 4px 0; }
+  .src { color: var(--mute); font: 11px Consolas, monospace; display: block; } .hint { color: var(--mute); } .warn { color: #ffb86b; }
+  .tag { font-size: 10.5px; padding: 0 5px; border-radius: 3px; border: 1px solid; margin-left: 4px; }
+  .t-real { color: #7ee2a8; border-color: #2f7a52; } .t-agent { color: #c9a8ff; border-color: #6a4c93; border-style: dashed; } .t-broken { color: #ff8a8a; border-color: #a04040; }
+  .plist { margin: 6px 0; padding-left: 16px; } .plist li { margin: 3px 0; }
+  .k { font: 10px Consolas, monospace; padding: 0 4px; border-radius: 3px; color: #111; }
+  .k-topic { background: #f0a43a; } .k-view { background: #52aee8; } .k-packet { background: #b991f5; } .k-call { background: #ff6b6b; } .k-include { background: #5fc98a; }
+  .k-in, .k-out { background: #c9d1d9; }
+  #chains { list-style: none; padding: 0; margin: 0; }
+  #chains li { padding: 6px 8px; border-left: 3px solid #3b444e; margin: 4px 0; cursor: pointer; border-radius: 0 4px 4px 0; }
+  #chains li:hover { background: #262c33; } #chains li.on { border-left-color: var(--amber); background: #2d2817; }
+  #chains li.step { margin-left: 12px; } #chains li.step.broken { border-left-color: #ff5c5c; }
+  #chains li b { display: block; font-size: 12.5px; }
+  .anchor { display: block; font: 11px Consolas, monospace; color: var(--mute); word-break: break-all; } .anchor.bad { color: #ff8a8a; }
+  #legend div { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: 12px; }
+  /* phase 3: editing (edit.js) */
+  .state { font-size: 12px; color: var(--mute); max-width: 46vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .state.busy { color: var(--amber); } .state.err { color: #ff8a8a; } .state.ro { color: #6b7682; }
+  .edit { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 4px; }
+  .row { display: flex; gap: 6px; align-items: center; margin: 6px 0; flex-wrap: wrap; }
+  .row input, .row select { flex: 1; min-width: 120px; min-height: 32px; background: #161a1f; color: var(--ink); border: 1px solid #3b444e; border-radius: 4px; padding: 4px 8px; font: inherit; }
+  .row input:focus-visible, .row select:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }
+  .row label { color: var(--mute); font-size: 12px; }
+  button.mini { min-height: 24px; padding: 1px 7px; font-size: 12px; } button.mini.on { background: var(--amber); color: #111; }
+  .ctl { display: inline-flex; gap: 3px; margin-left: 6px; }
+  .picking { color: var(--amber); font-size: 12px; }
+  #decList { list-style: none; padding: 0; margin: 0 0 8px; }
+  #decList li { padding: 6px 8px; border-left: 3px solid #c084fc; margin: 4px 0; border-radius: 0 4px 4px 0; }
+  #decList li.st-proposed { border-left-style: dashed; } #decList li.st-rejected, #decList li.st-superseded { opacity: .6; }
+  #decList li.gone { border-left-color: #ff5c5c; } #decList li b { display: block; font-size: 12.5px; }
+  /* phase 5: what an agent proposed, reviewed by the human (edit.js renderProposals) */
+  #propList, #propList ul { list-style: none; padding: 0; margin: 0 0 8px; }
+  #propList li { padding: 6px 8px; border-left: 3px dashed #c9a8ff; margin: 4px 0; border-radius: 0 4px 4px 0; background: #241f2e; }
+  #propList li li { margin-left: 10px; background: #1f1b27; } #propList li b { font-size: 12.5px; }
+  #propList .ctl { float: right; } #propList button.ok { border-color: #2f7a52; } #propList button.no { border-color: #a04040; }
+</style>
+</head>
+<body>
+<header>
+  <h1>archifactory — l'usine</h1>
+  <div class="sp"></div>
+  <span id="saveState" class="state" role="status" aria-live="polite"></span>
+  <button id="openBtn" title="Ouvrir un fichier *.archifactory.json (ou le glisser sur la carte)">Ouvrir un modèle…</button>
+  <button id="homeBtn">Vue d'ensemble</button>
+  <button id="exportBtn" title="Télécharger la couche designed avec la disposition actuelle des blocs">Exporter la disposition</button>
+  <input id="file" type="file" accept=".json,application/json" hidden>
+</header>
+<main>
+  <div id="stage">
+    <canvas id="cv" aria-label="Carte de l'usine : molette pour zoomer, glisser pour déplacer"></canvas>
+    <div id="crumb" class="chip"></div>
+    <div id="chainNote" class="chip" hidden></div>
+    <div id="ladder" class="chip"></div>
+    <div id="status" class="chip"></div>
+    <div id="empty" hidden>Glissez un fichier <b>*.archifactory.json</b> ici, ou ouvrez-le avec « Ouvrir un modèle… ».<br>
+      Avec son code : <code>python -m archifactory.viewer build MODELE --source-root CHECKOUT</code></div>
+    <div id="error" role="alert" hidden></div>
+  </div>
+  <aside>
+    <h2>Modèle</h2>
+    <div id="model"></div>
+    <h2>Sélection</h2>
+    <div id="info"></div>
+    <h2>Propositions</h2>
+    <div id="proposals" aria-live="polite"></div>
+    <h2>Chaînes de production</h2>
+    <div id="chainTools"></div>
+    <ul id="chains"></ul>
+    <h2>Décisions</h2>
+    <div id="decisions"></div>
+    <h2>Légende</h2>
+    <div id="legend">
+      <div><svg width="38" height="10" aria-hidden="true"><line x1="2" y1="5" x2="36" y2="5" stroke="#0b0d10" stroke-width="7"/><line x1="2" y1="5" x2="36" y2="5" stroke="#f0a43a" stroke-width="2.4"/></svg>topic — message publié / écouté</div>
+      <div><svg width="38" height="10" aria-hidden="true"><line x1="2" y1="5" x2="36" y2="5" stroke="#0b0d10" stroke-width="7"/><line x1="2" y1="5" x2="36" y2="5" stroke="#52aee8" stroke-width="2.4"/></svg>vue — réservoir lu en place</div>
+      <div><svg width="38" height="10" aria-hidden="true"><line x1="2" y1="5" x2="36" y2="5" stroke="#0b0d10" stroke-width="7"/><line x1="2" y1="5" x2="36" y2="5" stroke="#b991f5" stroke-width="2.4"/></svg>paquet — lot du même pas</div>
+      <div><svg width="38" height="10" aria-hidden="true"><line x1="2" y1="5" x2="36" y2="5" stroke="#0b0d10" stroke-width="7"/><line x1="2" y1="5" x2="36" y2="5" stroke="#ff6b6b" stroke-width="2.4"/></svg>appel direct</div>
+      <div><svg width="38" height="10" aria-hidden="true"><line x1="2" y1="5" x2="36" y2="5" stroke="#0b0d10" stroke-width="7"/><line x1="2" y1="5" x2="36" y2="5" stroke="#5fc98a" stroke-width="2.4"/></svg>inclusion — en-tête d’un autre bloc</div>
+      <div><svg width="38" height="14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" fill="#f0a43a" stroke="#f0a43a"/><rect x="14" y="2" width="10" height="10" fill="#14181d" stroke="#f0a43a" stroke-width="2"/><path d="M28 7 H34 M34 2 V12" stroke="#9aa4ae" stroke-width="2"/></svg>gare : sortie / entrée · butoir (hors carte)</div>
+      <div>épaisseur = nombre de trains (pastille) · bord pointillé = rattachement déduit</div>
+      <div><svg width="38" height="14" aria-hidden="true"><path d="M7 1 L13 7 L7 13 L1 7 Z" fill="#c084fc"/><line x1="18" y1="7" x2="36" y2="7" stroke="#c084fc" stroke-width="3" stroke-dasharray="2 4"/></svg>décision : ✎ renommer · ⇢ déplacer · ✂ couper</div>
+    </div>
+  </aside>
+</main>
+<script id="af-bundle" type="application/json">null</script>
+<script src="js/model.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/routing.js"></script>
+<script src="js/budget.js"></script>
+<script src="js/render.js"></script>
+<script src="js/edit.js"></script>
+<script src="js/interact.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

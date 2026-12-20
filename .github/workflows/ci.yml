@@ -1,0 +1,37 @@
+# WHAT : the whole test suite on every push and pull request — unit tests, adapters, MCP server, and the viewer's
+#        end-to-end tests in Playwright's headless Chromium.
+# WHY  : the viewer is judged on what it draws (tests/e2e click and wheel in a real browser); a CI that skipped
+#        them would prove nothing about it. Edge is the local default, a runner has none: ARCHIFACTORY_BROWSER
+#        switches the session browser and the captures to Playwright's Chromium (archifactory/viewer/browser.py).
+# HOW  : the private examples (examples/private, git-ignored) are absent here, so their tests skip with the
+#        reason and the scale E2E (parametrised on them) collects no case — nothing to exclude by hand.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+    env:
+      ARCHIFACTORY_BROWSER: chromium
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install archifactory with every extra
+        run: python -m pip install -e ".[dev]"
+      - name: Install headless Chromium and its system libraries
+        run: python -m playwright install --with-deps chromium
+      - name: Test (unit, adapters, MCP, viewer E2E)
+        run: python -m pytest -ra
